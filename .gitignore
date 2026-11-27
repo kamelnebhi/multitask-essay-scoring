@@ -1,0 +1,28 @@
+# Data and artifacts (never commit datasets or trained models)
+data/
+*.csv
+*.jsonl
+*.parquet
+model_saved/
+outputs/
+results/
+checkpoints/
+*.onnx
+*.safetensors
+*.bin
+
+# Experiment tracking
+wandb/
+mlruns/
+runs/
+
+# Secrets
+.env
+
+# Python / tooling
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store

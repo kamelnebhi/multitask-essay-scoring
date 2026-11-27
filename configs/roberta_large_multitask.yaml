@@ -1,0 +1,45 @@
+seed: 42
+output_dir: model_saved/roberta-large-multitask
+results_dir: results/roberta-large-multitask
+
+data:
+  train_csv: null                      # or set ELLIPSE_CSV / --train-csv
+  test_csv: null                       # optional official ELLIPSE test CSV (ELLIPSE_TEST_CSV)
+  split_dir: data/splits               # fixed splits are written here once and reused
+  eval_fraction: 0.15                  # held out of train_csv when no test_csv (split 50/50 val/test)
+  validation_fraction: 0.10            # used when test_csv is given
+  text_column: full_text
+  prompt_column: prompt                # set to null to score the essay alone
+  correction_column: null              # e.g. "correction" after scripts/add_gec_corrections.py
+  id_column: text_id_kaggle
+  min_score: 1.0
+  score_step: 0.5                      # 1.0..5.0 in 0.5 steps -> 9 ordinal classes
+  class_weighting: true
+  score_columns:                       # task name -> ELLIPSE column
+    grammar: Grammar
+    cohesion: Cohesion
+    vocabulary: Vocabulary
+
+model:
+  model_name: FacebookAI/roberta-large
+  num_labels: 9
+  trunk_dim: 768
+  dropout: 0.1
+  max_length_pair: 512                 # essay + correction
+  max_length_single: 512               # essay only (ELLIPSE essays average ~430 words)
+  tasks:                               # order matters: it defines the logits layout
+    - {name: grammar,    input: pair,   adapter_bottleneck: 64, proj_dim: 256}
+    - {name: cohesion,   input: single, adapter_bottleneck: 96, proj_dim: 384}
+    - {name: vocabulary, input: single, adapter_bottleneck: 80, proj_dim: 320}
+
+training:
+  num_epochs: 5
+  batch_size: 4
+  eval_batch_size: 8
+  gradient_accumulation_steps: 16      # effective batch size 64
+  warmup_ratio: 0.1
+  encoder_lr: 1.0e-5                   # slow encoder
+  head_lr: 3.0e-4                      # fast adapters / projections / heads
+  ordinal_sigmas: [0.7, 0.9, 0.85]     # Gaussian soft-label width per task (in classes)
+  eval_steps: 100
+  logging_steps: 50
