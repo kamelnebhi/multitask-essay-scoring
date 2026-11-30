@@ -71,7 +71,7 @@ Outputs (all gitignored) are written to `model_saved/`, `results/` (per-task con
 
 ## Expected results
 
-Fill in after running:
+> **Status:** experiments in progress. The table below will be filled with measured numbers (no estimates).
 
 | Model | Split | Grammar QWK | Cohesion QWK | Vocabulary QWK | Composite QWK | MCRMSE |
 |---|---|---|---|---|---|---|
